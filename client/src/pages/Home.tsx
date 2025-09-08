@@ -6,7 +6,7 @@ const Home: React.FC = () => {
     <main className="page" role="main">
       <section className="hero">
         <div className="container">
-          <h1 className="hero__title">Expert Consultancy Services</h1>
+          <h1 className="hero__title">ClouTech</h1>
           <p className="hero__subtitle">We help organizations deliver reliable, secure, and scalable software.</p>
           <a className="button" href="/contact">Get in touch</a>
         </div>
