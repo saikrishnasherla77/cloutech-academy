@@ -8,13 +8,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const response = await fetch("https://cloutech-academy-1.onrender.com/api/contact", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req.body),
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(req.body), // forward body
     });
 
-    const data = await response.json();
-    return res.status(response.status).json(data);
+    // Forward status + body exactly
+    const text = await response.text();
+    res.status(response.status).send(text);
   } catch (err) {
-    return res.status(500).json({ error: "Failed to connect to backend" });
+    console.error("Proxy error:", err);
+    res.status(500).json({ error: "Failed to connect to backend" });
   }
 }
