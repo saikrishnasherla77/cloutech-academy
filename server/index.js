@@ -9,7 +9,12 @@ dotenv.config();
 const { Pool } = pkg;
 
 const app = express();
-app.use(cors());
+
+// ✅ CORS restricted to your frontend domain
+app.use(cors({
+  origin: 'https://cloutech-academy.vercel.app'
+}));
+
 app.use(express.json());
 app.use(morgan('dev'));
 
@@ -22,24 +27,35 @@ const pool = new Pool({
   password: process.env.PGPASSWORD,
   ssl: {
     rejectUnauthorized: false,  // needed for Render
-    minVersion: 'TLSv1.2'
+    minVersion: 'TLSv1.2'       // ensures secure TLS
   }
 });
 
-// Create table if not exists
+// ✅ Ensure schema exists
 async function ensureSchema() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS contacts (
-      id SERIAL PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      message TEXT NOT NULL,
-      created_at TIMESTAMP NOT NULL DEFAULT NOW()
-    );
-  `);
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS contacts (
+        id SERIAL PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        message TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `);
+    console.log('Database schema verified.');
+  } catch (err) {
+    console.error('Failed to init schema', err);
+    process.exit(1);
+  }
 }
 
-// Health check route
+// ✅ Root route for base URL
+app.get('/', (_req, res) => {
+  res.send('Welcome to the Consultancy API!');
+});
+
+// ✅ Health check route
 app.get('/healthz', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -49,7 +65,7 @@ app.get('/healthz', async (_req, res) => {
   }
 });
 
-// Contact API
+// ✅ Contact API
 app.post('/api/contact', async (req, res) => {
   const { name, email, message } = req.body || {};
   if (!name || !email || !message) {
@@ -67,15 +83,11 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// ✅ Start server
 const port = Number(process.env.PORT || 8080);
 
-ensureSchema()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`API listening on :${port}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Failed to init schema', err);
-    process.exit(1);
+ensureSchema().then(() => {
+  app.listen(port, () => {
+    console.log(`API listening on :${port}`);
   });
+});
