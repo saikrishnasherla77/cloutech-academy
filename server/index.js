@@ -13,14 +13,20 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 
+// ✅ Pool with SSL for Neon
 const pool = new Pool({
-  host: process.env.PGHOST || 'db',
+  host: process.env.PGHOST,
   port: Number(process.env.PGPORT || 5432),
-  database: process.env.PGDATABASE || process.env.POSTGRES_DB || 'consultancy',
-  user: process.env.PGUSER || process.env.POSTGRES_USER || 'consult',
-  password: process.env.PGPASSWORD || process.env.POSTGRES_PASSWORD || 'consult_pw',
+  database: process.env.PGDATABASE,
+  user: process.env.PGUSER,
+  password: process.env.PGPASSWORD,
+  ssl: {
+    rejectUnauthorized: false,  // needed for Render
+    minVersion: 'TLSv1.2'
+  }
 });
 
+// Create table if not exists
 async function ensureSchema() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS contacts (
@@ -33,6 +39,7 @@ async function ensureSchema() {
   `);
 }
 
+// Health check route
 app.get('/healthz', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -42,6 +49,7 @@ app.get('/healthz', async (_req, res) => {
   }
 });
 
+// Contact API
 app.post('/api/contact', async (req, res) => {
   const { name, email, message } = req.body || {};
   if (!name || !email || !message) {
@@ -54,6 +62,7 @@ app.post('/api/contact', async (req, res) => {
     );
     res.status(201).json({ ok: true });
   } catch (err) {
+    console.error('Insert error:', err);
     res.status(500).json({ error: 'Failed to save message' });
   }
 });
@@ -70,7 +79,3 @@ ensureSchema()
     console.error('Failed to init schema', err);
     process.exit(1);
   });
-
-
-
-
