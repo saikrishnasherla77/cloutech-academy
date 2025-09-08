@@ -33,8 +33,9 @@ const Contact: React.FC = () => {
     setErrors(validation);
     if (Object.keys(validation).length === 0) {
       try {
-        const base = process.env.REACT_APP_API_BASE || 'http://localhost:8080';
-        const res = await fetch(`${base}/api/contact`, {
+        const base = process.env.REACT_APP_API_BASE;
+        const endpoint = base ? `${base}/api/contact` : '/api/contact';
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(form),
