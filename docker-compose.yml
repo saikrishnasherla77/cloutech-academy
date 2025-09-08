@@ -10,6 +10,7 @@ services:
       - "3000:80"
     depends_on:
       - db
+      - server
     environment:
       - REACT_APP_API_BASE=http://localhost:8080
 
@@ -26,6 +27,22 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   pgadmin:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: consultancy_api
+    depends_on:
+      - db
+    environment:
+      - PORT=8080
+      - PGHOST=db
+      - PGPORT=5432
+      - PGDATABASE=${POSTGRES_DB:-consultancy}
+      - PGUSER=${POSTGRES_USER:-consult}
+      - PGPASSWORD=${POSTGRES_PASSWORD:-consult_pw}
+    ports:
+      - "8080:8080"
     image: dpage/pgadmin4:7
     container_name: consultancy_pgadmin
     depends_on:

@@ -27,13 +27,24 @@ const Contact: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const validation = validate(form);
     setErrors(validation);
     if (Object.keys(validation).length === 0) {
-      setSubmitted(true);
-      setForm(initialForm);
+      try {
+        const base = process.env.REACT_APP_API_BASE || 'http://localhost:8080';
+        const res = await fetch(`${base}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form),
+        });
+        if (!res.ok) throw new Error('Failed to submit');
+        setSubmitted(true);
+        setForm(initialForm);
+      } catch (_err) {
+        setErrors((prev) => ({ ...prev, message: 'Submission failed. Please try again.' }));
+      }
     }
   }
 
